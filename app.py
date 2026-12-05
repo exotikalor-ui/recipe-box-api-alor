@@ -13,13 +13,10 @@ DATABASE = "recipes.db"
 
 app = Flask(__name__)
 
+from auth_routes import auth_bp
 
-def get_db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
-    return g.db
+app.register_blueprint(auth_bp)
+
 
 
 @app.teardown_appcontext
