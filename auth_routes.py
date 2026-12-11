@@ -1,3 +1,10 @@
+from dotenv import load_dotenv
+
+load_dotenv()
+
+import datetime
+import os
+
 import sqlite3
 from flask import Blueprint, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -50,6 +57,8 @@ def register():
             "email": email,
         }
     ), 201
+
+
 @auth_bp.post("/login")
 def login():
     data = request.get_json(silent=True) or {}

@@ -5,9 +5,13 @@ and it trusts everyone. There is no authentication and no authorization yet.
 That is the point: you will add both, lesson by lesson, in Units 2 and 3.
 """
 
+
 import sqlite3
 
+from dotenv import load_dotenv
 from flask import Flask, g, jsonify, request
+
+load_dotenv()
 
 DATABASE = "recipes.db"
 
@@ -16,7 +20,6 @@ app = Flask(__name__)
 from auth_routes import auth_bp
 
 app.register_blueprint(auth_bp)
-
 
 
 @app.teardown_appcontext
