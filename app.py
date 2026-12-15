@@ -1,13 +1,6 @@
-"""Recipe Box API — BE104 course skeleton.
-
-A working Flask + SQLite CRUD API for recipes. It stores data perfectly —
-and it trusts everyone. There is no authentication and no authorization yet.
-That is the point: you will add both, lesson by lesson, in Units 2 and 3.
-"""
-
-
+import os
 import sqlite3
-
+import jwt
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, request
 
@@ -20,6 +13,14 @@ app = Flask(__name__)
 from auth_routes import auth_bp
 
 app.register_blueprint(auth_bp)
+
+def get_db():
+    if "db" not in g:
+        conn = sqlite3.connect(DATABASE)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        g.db = conn
+    return g.db
 
 
 @app.teardown_appcontext
@@ -60,8 +61,27 @@ def get_recipe(recipe_id):
     return jsonify(recipe_to_dict(row))
 
 
+
 @app.post("/recipes")
 def create_recipe():
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return jsonify({"error": "missing or invalid authorization header"}), 401
+
+    token = auth_header.split(" ", 1)[1].strip()
+    if not token:
+        return jsonify({"error": "missing token"}), 401
+
+    try:
+        payload = jwt.decode(
+            token,
+            os.environ["JWT_SECRET"],
+            algorithms=["HS256"],
+        )
+        user_id = payload["sub"]
+    except (jwt.PyJWTError, KeyError):
+        return jsonify({"error": "invalid token"}), 401
+
     data = request.get_json(silent=True)
     if not data or not data.get("title") or not data.get("ingredients"):
         return jsonify({"error": "title and ingredients are required"}), 400
@@ -88,6 +108,23 @@ def create_recipe():
 
 @app.patch("/recipes/<int:recipe_id>")
 def update_recipe(recipe_id):
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return jsonify({"error": "missing or invalid authorization header"}), 401
+
+    token = auth_header.split(" ", 1)[1].strip()
+    if not token:
+        return jsonify({"error": "missing token"}), 401
+
+    try:
+        payload = jwt.decode(
+            token,
+            os.environ["JWT_SECRET"],
+            algorithms=["HS256"],
+        )
+        user_id = payload["sub"]
+    except (jwt.PyJWTError, KeyError):
+        return jsonify({"error": "invalid token"}), 401
     data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "a JSON body is required"}), 400
@@ -120,13 +157,30 @@ def update_recipe(recipe_id):
 
 @app.delete("/recipes/<int:recipe_id>")
 def delete_recipe(recipe_id):
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return jsonify({"error": "missing or invalid authorization header"}), 401
+
+    token = auth_header.split(" ", 1)[1].strip()
+    if not token:
+        return jsonify({"error": "missing token"}), 401
+
+    try:
+        payload = jwt.decode(
+            token,
+            os.environ["JWT_SECRET"],
+            algorithms=["HS256"],
+        )
+        user_id = payload["sub"]
+    except (jwt.PyJWTError, KeyError):
+        return jsonify({"error": "invalid token"}), 401
+
     db = get_db()
     cur = db.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,))
     db.commit()
     if cur.rowcount == 0:
         return jsonify({"error": "recipe not found"}), 404
     return "", 204
-
 
 if __name__ == "__main__":
     app.run(debug=True)

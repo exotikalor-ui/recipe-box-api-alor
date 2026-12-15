@@ -1,16 +1,17 @@
-from dotenv import load_dotenv
-
-load_dotenv()
-
 import datetime
 import os
-
 import sqlite3
+
+import jwt
+from dotenv import load_dotenv
 from flask import Blueprint, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
+load_dotenv()
+
 auth_bp = Blueprint("auth", __name__)
 DATABASE = "recipes.db"
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 
 def get_db_connection():
@@ -85,10 +86,20 @@ def login():
     if user is None or not check_password_hash(user["password_hash"], password):
         return jsonify({"error": "invalid credentials"}), 401
 
+    if not JWT_SECRET:
+        return jsonify({"error": "server configuration error"}), 500
+
+    payload = {
+        "sub": str(user["id"]),
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1),
+    }
+    token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
     return jsonify(
         {
             "id": user["id"],
             "username": user["username"],
             "email": user["email"],
+            "token": token,
         }
     ), 200

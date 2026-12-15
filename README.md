@@ -8,8 +8,8 @@ passwords, JSON Web Tokens, ownership rules, and middleware.
 ## Run it
 
 ```
-python init_db.py
-python app.py
+python3 init_db.py
+python3 app.py
 ```
 
 Requires Python 3.10+ and Flask (`pip install -r requirements.txt`).
@@ -17,11 +17,11 @@ Requires Python 3.10+ and Flask (`pip install -r requirements.txt`).
 ## Try it
 
 ```
-curl http://127.0.0.1:5000/recipes
-curl http://127.0.0.1:5000/recipes/1
-curl -X POST http://127.0.0.1:5000/recipes -H "Content-Type: application/json" \
+curl http://127.0.0.1:5001/recipes
+curl http://127.0.0.1:5001/recipes/1
+curl -X POST http://127.0.0.1:5001/recipes -H "Content-Type: application/json" \
      -d '{"title": "Toast", "ingredients": "bread"}'
-curl -X DELETE http://127.0.0.1:5000/recipes/1
+curl -X DELETE http://127.0.0.1:5001/recipes/1
 ```
 
 ## Endpoints
@@ -37,4 +37,4 @@ curl -X DELETE http://127.0.0.1:5000/recipes/1
 `is_public` is stored on every recipe but nothing enforces it yet - by the end
 of Unit 3, private recipes will only be visible to their owners.
 
-Local setup: run `python init_db.py` and then `python app.py`.
+Local setup: run `python3 init_db.py` and then `python3 app.py`.
