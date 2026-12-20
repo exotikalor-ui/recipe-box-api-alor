@@ -14,6 +14,7 @@ from auth_routes import auth_bp
 
 app.register_blueprint(auth_bp)
 
+
 def get_db():
     if "db" not in g:
         conn = sqlite3.connect(DATABASE)
@@ -61,7 +62,6 @@ def get_recipe(recipe_id):
     return jsonify(recipe_to_dict(row))
 
 
-
 @app.post("/recipes")
 def create_recipe():
     auth_header = request.headers.get("Authorization", "")
@@ -79,6 +79,8 @@ def create_recipe():
             algorithms=["HS256"],
         )
         user_id = payload["sub"]
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "token expired; authenticate again"}), 401
     except (jwt.PyJWTError, KeyError):
         return jsonify({"error": "invalid token"}), 401
 
@@ -123,8 +125,11 @@ def update_recipe(recipe_id):
             algorithms=["HS256"],
         )
         user_id = payload["sub"]
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "token expired; authenticate again"}), 401
     except (jwt.PyJWTError, KeyError):
         return jsonify({"error": "invalid token"}), 401
+
     data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "a JSON body is required"}), 400
@@ -172,6 +177,8 @@ def delete_recipe(recipe_id):
             algorithms=["HS256"],
         )
         user_id = payload["sub"]
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "token expired; authenticate again"}), 401
     except (jwt.PyJWTError, KeyError):
         return jsonify({"error": "invalid token"}), 401
 
@@ -182,5 +189,43 @@ def delete_recipe(recipe_id):
         return jsonify({"error": "recipe not found"}), 404
     return "", 204
 
+
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     
+  
+  
+      
